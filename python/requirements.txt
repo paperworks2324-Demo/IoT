@@ -1,0 +1,10 @@
+# ML pipeline (python/ml)
+pandas>=1.5
+numpy>=1.23
+scikit-learn>=1.2
+xgboost>=1.7
+matplotlib>=3.6
+joblib>=1.2
+# Controller (python/controller) - RYU works best on Python 3.8/3.9 with eventlet 0.30.2
+ryu==4.34
+eventlet==0.30.2

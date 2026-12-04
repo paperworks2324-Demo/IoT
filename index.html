@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Secure and Efficient Software Defined Networking Framework for IoT Applications</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/vendor/chart.umd.min.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">⛨</span>
+    <div>
+      <h1>Secure and Efficient Software Defined Networking Framework for IoT Applications</h1>
+      <p>Implementation module · Mininet · Open vSwitch · RYU · Hybrid RF + XGBoost IDS · Trust ledger</p>
+    </div>
+  </div>
+  <div class="status-pills">
+    <button class="hbtn" id="btn-demo">▶ Guided demo</button>
+    <button class="hbtn" id="btn-report">📄 Review report</button>
+    <span id="pill-be" class="pill off">Backend: offline</span>
+    <span id="pill-topo" class="pill off">Topology: none</span>
+    <span id="pill-ctrl" class="pill off">Controller: stopped</span>
+    <span id="pill-model" class="pill off">Model: not trained</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="sidebar" id="nav">
+  <button data-tab="lab" class="star active"><b>★ Lab</b> Experiment Lab</button>
+  <button data-tab="backend" class="star be"><b>⚙ API</b> Python Backend</button>
+  <button data-tab="env"><b>4.11</b> Environment</button>
+  <button data-tab="topo"><b>4.12</b> Network Topology</button>
+  <button data-tab="ctrl"><b>4.13–4.14</b> RYU Controller</button>
+  <button data-tab="conn"><b>4.15</b> Connectivity</button>
+  <button data-tab="flows"><b>4.16</b> Flow Tables</button>
+  <button data-tab="pcap"><b>4.17</b> Packet Capture</button>
+  <button data-tab="data"><b>4.18</b> Dataset</button>
+  <button data-tab="train"><b>4.19</b> Model Training</button>
+  <button data-tab="results"><b>4.20</b> Detection Results</button>
+  <button data-tab="dash"><b>4.21</b> Live Dashboard</button>
+  <button data-tab="res"><b>4.22</b> Resources</button>
+  <button data-tab="analysis"><b>Ch. 5</b> Result Analysis</button>
+  <div class="side-note">Browser simulation of the framework. The real Mininet / RYU / Python scripts are in the <code>python/</code> folder.</div>
+</nav>
+
+<main>
+<!-- EXPERIMENT LAB -->
+<section id="tab-lab" class="tab active">
+  <h2>★ Experiment Lab – dynamic what-if analysis</h2>
+  <p class="lead">Change the network scenario or switch framework components on and off. All four approaches are re-evaluated instantly. The reference scenario reproduces Table I exactly, and every other scenario is computed from the analytical model (see <i>Model equations</i>).</p>
+  <div class="row panel slim">
+    <label>Preset <select id="lab-preset"></select></label>
+    <button class="btn ghost" id="lab-reset">↺ Thesis reference</button>
+    <button class="btn" id="lab-verify" style="background:#0f766e">▶ Verify with packet-level simulation</button>
+    <span id="lab-ref"></span>
+    <span style="flex:1"></span>
+    <button class="btn ghost" id="lab-share">🔗 Copy share link</button>
+    <button class="btn ghost" id="lab-csv">⬇ Results CSV</button>
+    <button class="btn ghost" id="lab-save">💾 Save scenario</button>
+    <label class="btn ghost">📂 Load scenario<input type="file" id="lab-load" accept=".json" hidden></label>
+  </div>
+  <div class="lab">
+    <div class="panel lab-side">
+      <h3>Network scenario</h3>
+      <div class="ctl"><span>IoT nodes <b data-v="nodes"></b></span><input type="range" min="10" max="250" step="5" data-p="nodes"></div>
+      <div class="ctl"><span>Traffic load <b data-v="load"></b></span><input type="range" min="5" max="95" step="5" data-p="load"></div>
+      <div class="ctl"><span>Link bandwidth <b data-v="bw"></b></span><input type="range" min="10" max="500" step="10" data-p="bw"></div>
+      <div class="ctl"><span>Attack type</span><select data-p="attack" id="lab-attack"></select></div>
+      <div class="ctl"><span>Attack intensity <b data-v="intensity"></b></span><input type="range" min="0" max="100" step="5" data-p="intensity"></div>
+      <h3 style="margin-top:16px">Proposed framework components</h3>
+      <label class="tg"><input type="checkbox" data-p="multi"> Multi-controller (East-West sync)</label>
+      <div class="ctl" id="lab-ctrl-wrap"><span>Controllers <b data-v="controllers"></b></span><input type="range" min="1" max="6" step="1" data-p="controllers"></div>
+      <label class="tg"><input type="checkbox" data-p="routing"> Adaptive, congestion-aware routing</label>
+      <label class="tg"><input type="checkbox" data-p="agg"> Adaptive flow aggregation</label>
+      <label class="tg"><input type="checkbox" data-p="edge"> Edge pre-filtering / feature extraction</label>
+      <label class="tg"><input type="checkbox" data-p="trustOn"> Trust-aware mitigation + ledger</label>
+      <div class="ctl"><span>Cryptography</span><select data-p="crypto" id="lab-crypto"></select></div>
+      <div class="ctl"><span>IDS model</span><select data-p="ids" id="lab-ids"></select></div>
+      <label class="tg"><input type="checkbox" data-p="useMeasured" id="lab-measured"> Use my trained model's accuracy <span class="muted" id="lab-measured-note"></span></label>
+    </div>
+    <div class="lab-main">
+      <div class="cards" id="lab-kpis"></div>
+      <div class="panel"><h3>All approaches in this scenario</h3><div class="tbl-wrap" style="max-height:none"><table class="tbl small" id="lab-table"></table></div></div>
+      <div class="grid2">
+        <div class="panel"><h3>Compare <select id="lab-metric"></select></h3><canvas id="lab-bar" height="210"></canvas></div>
+        <div class="panel"><h3>Overall performance profile <span class="muted">(normalised score, outer = better)</span></h3><canvas id="lab-radar" height="210"></canvas></div>
+      </div>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="panel"><h3>📈 Parameter sweep: <select id="sweep-metric"></select> vs <select id="sweep-x">
+      <option value="nodes">Number of IoT nodes</option><option value="load">Traffic load</option><option value="intensity">Attack intensity</option><option value="bw">Link bandwidth</option><option value="controllers">SDN controllers</option></select></h3>
+      <canvas id="lab-sweep" height="200"></canvas><p class="muted" id="sweep-note"></p></div>
+    <div class="panel"><h3>🧩 Ablation study: contribution of each component to <select id="abl-metric"></select></h3>
+      <canvas id="lab-abl" height="150"></canvas><table class="tbl small" id="abl-table"></table></div>
+  </div>
+  <div class="panel" style="margin-top:16px"><h3>📊 Statistical validation (Monte-Carlo + Welch t-test)</h3>
+    <div class="row"><label>Runs per approach <select id="lab-runs"><option>10</option><option selected>30</option><option>50</option><option>100</option></select></label><button class="btn" id="lab-stats-run">▶ Run</button></div>
+    <div id="lab-stats-out" class="tbl-wrap" style="max-height:none;border:0"></div></div>
+  <details class="panel" style="margin-top:16px"><summary><b>Model equations and assumptions</b></summary>
+<pre class="code">n = nodes / 50   ρ = load   a = attack intensity   (reference: n=1, ρ=0.5, a=0.2, DDoS)
+Detection accuracy  Acc = 100 − (100 − Acc_IDS) · D_attack · (1 + 0.6(a − 0.2)) · (1 + 0.05·log2 n)   (−8 for spoofing without crypto)
+Mitigated share     m   = Acc/100 · r            r = response factor (trust-aware 0.90, automated 0.70, security 0.65, none ≈ 0.1–0.15)
+Residual attack     α   = a · L_attack · (1 − m)
+Effective load      ρe  = min(0.96, ρ(1 − 0.22·R) + 0.7α)          R = adaptive-routing gain
+Queueing factor     Q   = 1 / (1 − ρe)
+Control-plane load  Λ   = n · κ · (1 + 2α) / √C · (1 − 0.35·E)     κ = flow-aggregation factor, C = controllers, E = edge pre-filtering
+Packet drop         δ   = a · P_drop · (1 − m) + 0.6 · max(0, ρe − 0.75)
+Latency  ∝ 1 + 0.25Λ + 0.6Q + 0.35·c + 1.2δ                        c = crypto cost (ASCON 0.22 … AES-256+RSA 1.0)
+Throughput ∝ (B/100) · min(ρ, 1 − 0.7α) · (1 − δ) / (1 + 0.12c) · (1 + 0.25R)
+Energy   ∝ n · (1 + 0.5c + 0.15κ(1 + 2α) + 1.5δ + 0.4α) · (1 − 0.15E)
+Overhead ∝ Λ / (Λ + 3)        Packet loss = 100δ + 0.4 %        PDR = 100 − loss
+Latency, throughput, energy and overhead are scaled per approach so that the reference scenario equals Table I.
+Accuracy, PDR, loss and detection time are computed directly (they have no Table I calibration).</pre>
+<p class="muted">This is an analytical what-if model for exploring trends and trade-offs, not a packet-level measurement. Packet-level results come from the Mininet/RYU testbed in <code>python/</code>.</p></details>
+  <div id="lab-toast" class="toast"></div>
+</section>
+
+<!-- PYTHON BACKEND -->
+<section id="tab-backend" class="tab">
+  <h2>⚙ Python Backend – IDS Engine &amp; packet-level SDN simulator</h2>
+  <p class="lead">A FastAPI server runs the heavy work in Python. The <b>IDS Engine</b> trains scikit-learn and XGBoost models with cross-validation and statistical tests, and serves real-time predictions. The <b>discrete-event simulator</b> sends every packet through queues, OpenFlow controllers and attacks to measure the four approaches.</p>
+  <div class="panel">
+    <div class="row" style="margin-top:0"><b>Backend URL</b><input id="be-url" placeholder="https://your-app.onrender.com  (leave empty if this page is served by the backend)" style="flex:1;min-width:260px">
+      <button class="btn" id="be-connect">Connect</button><span id="be-status" class="badge" style="background:#64748b">not connected</span>
+      <a id="be-docs" class="btn ghost" target="_blank" style="text-decoration:none">API docs (Swagger)</a></div>
+    <div class="cards" id="be-info"></div>
+    <p class="muted" id="be-help">Run locally: <code>pip install -r backend/requirements.txt</code> then <code>uvicorn backend.app:app --port 8000</code> and open <code>http://localhost:8000</code>. Or deploy for free on Render with the included <code>render.yaml</code> (see README).</p>
+  </div>
+  <div class="grid2">
+    <div class="panel"><h3>1 · Dataset on the server</h3><div id="be-data" class="muted">–</div>
+      <div class="row"><button class="btn ghost be-need" id="be-sample">Use bundled sample</button><button class="btn ghost be-need" id="be-send">Send dataset loaded in 4.18</button></div></div>
+    <div class="panel"><h3>2 · Train on the server (scikit-learn + XGBoost)</h3>
+      <div class="row controls">
+        <label>RF trees <input id="be-rf" type="number" value="200" min="10" max="1000"></label>
+        <label>XGB rounds <input id="be-xgb" type="number" value="200" min="10" max="1500"></label>
+        <label>Learning rate <input id="be-lr" type="number" value="0.2" step="0.05" min="0.01" max="1"></label>
+        <label>CV folds <input id="be-cv" type="number" value="5" min="2" max="10"></label>
+        <label>Test split <input id="be-test" type="number" value="0.2" step="0.05" min="0.1" max="0.5"></label>
+        <label>RF weight <input id="be-w" type="number" value="0.5" step="0.1" min="0" max="1"></label></div>
+      <div class="row"><button class="btn be-need" id="be-train">▶ Train &amp; validate on server</button><span class="muted" id="be-train-status"></span></div></div>
+  </div>
+  <div id="be-results" style="display:none">
+    <div class="cards" id="be-kpis"></div>
+    <div class="panel"><h3>Test-set performance (held-out)</h3><div class="tbl-wrap" style="max-height:none"><table class="tbl small" id="be-models"></table></div></div>
+    <div class="grid2">
+      <div class="panel"><h3>Stratified k-fold cross-validation (accuracy per fold)</h3><canvas id="be-cv-chart" height="190"></canvas><table class="tbl small" id="be-cv-table"></table></div>
+      <div class="panel"><h3>Statistical significance of the hybrid model</h3><table class="tbl small" id="be-tests"></table>
+        <p class="muted">McNemar: test-set disagreements (b = only the hybrid is right, c = only the other model is right). Paired t-test and Wilcoxon: macro-F1 across CV folds.</p></div>
+    </div>
+    <div class="grid3">
+      <div class="panel"><h3>Confusion matrix – hybrid</h3><div id="be-cm"></div></div>
+      <div class="panel"><h3>ROC curves – hybrid</h3><canvas id="be-roc" height="230"></canvas></div>
+      <div class="panel"><h3>Permutation importance (accuracy drop)</h3><canvas id="be-imp" height="230"></canvas></div>
+    </div>
+    <div class="grid2"><div class="panel"><h3>Preprocessing (server)</h3><ol class="steps" id="be-steps"></ol></div><div class="panel"><h3>Timing &amp; environment</h3><table class="tbl small" id="be-timing"></table></div></div>
+  </div>
+  <div class="panel" style="margin-top:16px"><h3>3 · Packet-level discrete-event simulation (DES)</h3>
+    <p class="muted" style="margin-top:0">Uses the scenario currently set in the ★ Experiment Lab: <span id="be-scn"></span></p>
+    <div class="row"><label>Seeds (independent runs) <select id="be-seeds"><option>1</option><option selected>3</option><option>5</option><option>10</option></select></label>
+      <label>Fidelity <select id="be-fid"><option value="quick">quick (~12k packets/run)</option><option value="standard" selected>standard (~25k)</option><option value="high">high (~60k)</option></select></label>
+      <label><input type="checkbox" id="be-usemodel" checked> Use server-trained model accuracy for the IDS</label>
+      <button class="btn be-need" id="be-sim" style="background:#0f766e">▶ Run simulation</button><span class="muted" id="be-sim-status"></span></div>
+    <div id="be-sim-out" style="display:none">
+      <div class="tbl-wrap" style="max-height:none"><table class="tbl small" id="be-sim-table"></table></div>
+      <div class="grid2">
+        <div class="panel"><h3>Measured <select id="be-sim-metric"></select> <span class="muted">(mean ± SD over seeds)</span></h3><canvas id="be-sim-chart" height="200"></canvas></div>
+        <div class="panel"><h3>Cross-validation of the two models: improvement of the proposed framework over the best baseline</h3><table class="tbl small" id="be-xval"></table>
+          <p class="muted">Analytical = Experiment Lab model (calibrated to Table I). Packet-level = this simulation. Agreement in direction supports the conclusions; magnitudes differ because the DES models a faster LAN-scale testbed.</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="panel" style="margin-top:16px"><h3>Server request log <button class="btn ghost" id="be-log-refresh" style="padding:2px 8px">↻</button></h3><div class="tbl-wrap short"><table class="tbl small" id="be-log"></table></div></div>
+</section>
+
+<!-- 4.11 ENVIRONMENT -->
+<section id="tab-env" class="tab">
+  <h2>Figure 4.11 – Ubuntu 22.04 SDN-IoT Simulation Environment</h2>
+  <p class="lead">Ubuntu 22.04 is the base OS for the framework. Mininet, Open vSwitch, the RYU SDN controller and the Python ML libraries run on it.</p>
+  <div class="cards" id="env-cards"></div>
+  <div class="row"><button class="btn" id="btn-envcheck">▶ Run environment check</button></div>
+  <pre class="term" id="term-env">user@sdn-iot:~$ <span class="cursor">█</span></pre>
+</section>
+
+<!-- 4.12 TOPOLOGY -->
+<section id="tab-topo" class="tab">
+  <h2>Figure 4.12 – Mininet Network Topology</h2>
+  <p class="lead">IoT devices are emulated as Mininet hosts connected through OpenFlow switches to one remote RYU controller.</p>
+  <div class="row controls">
+    <label>Topology <select id="topo-type">
+      <option value="tree">tree</option><option value="linear">linear</option><option value="single">single</option></select></label>
+    <label id="lbl-depth">Depth <input id="topo-depth" type="number" min="1" max="4" value="3"></label>
+    <label id="lbl-fan">Fanout / Hosts <input id="topo-fan" type="number" min="1" max="8" value="2"></label>
+    <button class="btn" id="btn-topo">▶ sudo mn --topo …</button>
+  </div>
+  <div class="grid2">
+    <pre class="term" id="term-topo">mininet@sdn-iot:~$ </pre>
+    <div class="panel"><svg id="topo-svg" viewBox="0 0 800 460"></svg></div>
+  </div>
+</section>
+
+<!-- 4.13-4.14 CONTROLLER -->
+<section id="tab-ctrl" class="tab">
+  <h2>Figure 4.13 – RYU Controller Initialization · Figure 4.14 – OpenFlow Switch Registration</h2>
+  <p class="lead">The controller starts OpenFlow sessions with the switches, installs table-miss rules and processes packet-in events.</p>
+  <div class="row"><button class="btn" id="btn-ctrl">▶ ryu-manager ids_controller.py</button>
+    <button class="btn ghost" id="btn-ctrl-stop">■ Stop</button></div>
+  <div class="grid2">
+    <pre class="term" id="term-ctrl">ryu@sdn-iot:~/ryu/app$ </pre>
+    <div class="panel"><h3>Registered OpenFlow switches</h3>
+      <table class="tbl" id="tbl-switches"><thead><tr><th>Switch</th><th>DPID</th><th>OpenFlow</th><th>Ports</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</section>
+
+<!-- 4.15 CONNECTIVITY -->
+<section id="tab-conn" class="tab">
+  <h2>Figure 4.15 – IoT Device Connectivity Verification</h2>
+  <p class="lead">Check that every virtual IoT device can reach every other one before running attack simulations.</p>
+  <div class="row">
+    <button class="btn" data-cmd="pingall">pingall</button>
+    <button class="btn" data-cmd="iperf">iperf</button>
+    <button class="btn" data-cmd="dump">dump</button>
+    <button class="btn" data-cmd="nodes">nodes</button>
+    <button class="btn" data-cmd="links">links</button>
+    <input id="cli-input" placeholder="type a command (e.g. h1 ping h2) and press Enter">
+  </div>
+  <pre class="term tall" id="term-conn">mininet&gt; </pre>
+</section>
+
+<!-- 4.16 FLOWS -->
+<section id="tab-flows" class="tab">
+  <h2>Figure 4.16 – Flow Table Installation</h2>
+  <p class="lead">Flow entries the controller has installed in Open vSwitch: match fields, priority, counters and actions.</p>
+  <div class="row"><label>Switch <select id="flow-sw"></select></label>
+    <button class="btn ghost" id="btn-flow-refresh">↻ ovs-ofctl dump-flows</button></div>
+  <pre class="term" id="term-flows"></pre>
+</section>
+
+<!-- 4.17 PCAP -->
+<section id="tab-pcap" class="tab">
+  <h2>Figure 4.17 – Wireshark Packet Capture</h2>
+  <p class="lead">Captured TCP, UDP, OpenFlow and MQTT traffic between SDN-IoT devices.</p>
+  <div class="row"><button class="btn" id="btn-cap">▶ Start capture</button>
+    <input id="cap-filter" placeholder="display filter: tcp, udp, openflow_v4, mqtt, ip.src==10.0.0.1">
+    <span class="muted" id="cap-count">0 packets</span></div>
+  <div class="ws">
+    <div class="ws-list"><table class="tbl small" id="tbl-pcap"><thead><tr><th>No.</th><th>Time</th><th>Source</th><th>Destination</th><th>Protocol</th><th>Length</th><th>Info</th></tr></thead><tbody></tbody></table></div>
+    <pre class="ws-detail" id="pcap-detail">Select a packet to see its details.</pre>
+  </div>
+</section>
+
+<!-- 4.18 DATASET -->
+<section id="tab-data" class="tab">
+  <h2>Figure 4.18 – Dataset Loading in Python</h2>
+  <p class="lead">Load the network-traffic dataset, then clean, normalise and select features before training.</p>
+  <div class="row">
+    <button class="btn" id="btn-load-sample">Load sample dataset</button>
+    <label class="btn ghost">Upload CSV <input type="file" id="file-csv" accept=".csv" hidden></label>
+    <label>Max rows <input id="max-rows" type="number" value="6000" min="500" max="20000" step="500"></label>
+  </div>
+  <pre class="code" id="code-load">import pandas as pd
+df = pd.read_csv('data/sdn_iot_traffic_sample.csv')
+df.head()</pre>
+  <div id="data-info" class="muted">No dataset loaded.</div>
+  <div class="tbl-wrap"><table class="tbl small" id="tbl-head"></table></div>
+  <div class="grid2">
+    <div class="panel"><h3>Class distribution</h3><canvas id="chart-classes" height="200"></canvas></div>
+    <div class="panel"><h3>Preprocessing steps</h3><ol id="prep-steps" class="steps"></ol></div>
+  </div>
+</section>
+
+<!-- 4.19 TRAINING -->
+<section id="tab-train" class="tab">
+  <h2>Figure 4.19 – Machine Learning Model Training</h2>
+  <p class="lead">A Random Forest and an XGBoost-style gradient-boosting model are trained, then combined into a hybrid soft-voting classifier.</p>
+  <div class="row controls">
+    <label>RF trees <input id="rf-trees" type="number" value="40" min="5" max="150"></label>
+    <label>RF max depth <input id="rf-depth" type="number" value="12" min="2" max="20"></label>
+    <label>Boosting rounds <input id="gb-rounds" type="number" value="40" min="5" max="150"></label>
+    <label>Learning rate <input id="gb-lr" type="number" value="0.3" step="0.05" min="0.05" max="1"></label>
+    <label>Test split <input id="test-split" type="number" value="0.2" step="0.05" min="0.1" max="0.5"></label>
+    <button class="btn" id="btn-train">▶ Train hybrid model</button>
+  </div>
+  <div class="progress"><div id="train-bar"></div></div>
+  <pre class="term light tall" id="term-train">Load a dataset (Figure 4.18), then click "Train hybrid model".</pre>
+</section>
+
+<!-- 4.20 RESULTS -->
+<section id="tab-results" class="tab">
+  <h2>Figure 4.20 – Intrusion Detection Results</h2>
+  <div class="row"><label>Model <select id="res-model">
+    <option value="hybrid">Hybrid (RF + XGBoost)</option><option value="rf">Random Forest</option><option value="gb">XGBoost-style GB</option></select></label></div>
+  <div class="cards" id="res-kpis"></div>
+  <div class="grid2">
+    <div class="panel"><h3>Confusion matrix</h3><div id="cm"></div></div>
+    <div class="panel"><h3>Classification report</h3><table class="tbl" id="tbl-report"></table>
+      <h3>Model comparison</h3><canvas id="chart-compare" height="180"></canvas></div>
+  </div>
+  <div class="grid2">
+    <div class="panel"><h3>ROC curves (one-vs-rest)</h3><canvas id="chart-roc" height="230"></canvas></div>
+    <div class="panel"><h3>Area under the ROC curve</h3><table class="tbl" id="tbl-auc"></table>
+      <h3 style="margin-top:14px">Top features (Random Forest importance)</h3><canvas id="chart-imp" height="150"></canvas></div>
+  </div>
+</section>
+
+<!-- 4.21 DASHBOARD -->
+<section id="tab-dash" class="tab">
+  <h2>Figure 4.21 – Real-Time Attack Detection Dashboard</h2>
+  <div class="row"><button class="btn" id="btn-live">▶ Start live monitoring</button>
+    <label><input type="checkbox" id="auto-mitigate" checked> Auto-mitigation (install DROP flow rules)</label>
+    <label title="Send each batch of flows to the Python IDS Engine (/api/predict)"><input type="checkbox" id="use-backend" disabled> Classify on Python backend <span class="muted" id="use-backend-note">(backend offline)</span></label>
+    <label>Background attack rate <input type="range" id="attack-rate" min="0" max="80" value="30"> <span id="attack-rate-v">30%</span></label></div>
+  <div class="row panel slim"><b>⚔ Attack launcher</b>
+    <label>Attack <select id="atk-type"></select></label>
+    <label>Attacker <select id="atk-src"></select></label>
+    <label>Duration <select id="atk-dur"><option value="10">10 s</option><option value="20">20 s</option><option value="30">30 s</option></select></label>
+    <button class="btn" id="btn-atk" style="background:#dc2626">Launch attack</button><span class="muted" id="atk-status"></span></div>
+  <div class="cards" id="dash-kpis"></div>
+  <div class="grid3">
+    <div class="panel span2"><h3>Detected events over time</h3><canvas id="chart-timeline" height="120"></canvas></div>
+    <div class="panel"><h3>Events by attack type</h3><canvas id="chart-types" height="200"></canvas></div>
+  </div>
+  <div class="grid3">
+    <div class="panel"><h3>Top offenders</h3><table class="tbl small" id="tbl-off"></table></div>
+    <div class="panel"><h3>Top victims</h3><table class="tbl small" id="tbl-vic"></table></div>
+    <div class="panel"><h3>Blocked hosts (mitigation)</h3><table class="tbl small" id="tbl-blocked"></table></div>
+  </div>
+  <div class="grid2">
+    <div class="panel"><h3>🛡 Device trust scores <span class="muted">(0–100, drops with each detection, recovers slowly with clean traffic)</span></h3><div id="trust-bars" class="trust"></div></div>
+    <div class="panel"><h3>⛓ Security ledger <span class="muted">(SHA-256 hash-chained, tamper-evident)</span></h3>
+      <div class="row"><button class="btn ghost" id="btn-verify">Verify chain</button><button class="btn ghost" id="btn-tamper">Simulate tampering</button><button class="btn ghost" id="btn-ledger-dl">⬇ Export ledger (JSON)</button><span id="ledger-status" class="muted"></span></div>
+      <div class="tbl-wrap short"><table class="tbl small" id="tbl-ledger"></table></div></div>
+  </div>
+  <div class="panel"><h3>Recent detections</h3><div class="tbl-wrap short"><table class="tbl small" id="tbl-events"><thead><tr><th>Time</th><th>Severity</th><th>Attack</th><th>Source</th><th>Destination</th><th>Switch</th><th>Confidence</th><th>Action</th><th>Explain</th></tr></thead><tbody></tbody></table></div></div>
+  <div class="panel" id="xai-panel" style="display:none"><h3>🔍 Why was this flow flagged? <span class="muted">(occlusion analysis on the hybrid model)</span></h3>
+    <div class="xai"><div id="xai-text"></div><div style="position:relative;height:280px"><canvas id="chart-xai"></canvas></div></div></div>
+</section>
+
+<!-- 4.22 RESOURCES -->
+<section id="tab-res" class="tab">
+  <h2>Figure 4.22 – Resource Utilization Monitoring</h2>
+  <p class="lead">CPU, memory and network use while the simulation runs. Inference latency and JS heap (where the browser exposes it) are measured for real. The rest is modelled from simulation load.</p>
+  <div class="cards" id="res-cards"></div>
+  <div class="grid3">
+    <div class="panel"><h3>CPU history (%)</h3><canvas id="chart-cpu" height="170"></canvas></div>
+    <div class="panel"><h3>Memory history (%)</h3><canvas id="chart-mem" height="170"></canvas></div>
+    <div class="panel"><h3>Network history (KB/s)</h3><canvas id="chart-net" height="170"></canvas></div>
+  </div>
+</section>
+
+<!-- CHAPTER 5 RESULT ANALYSIS -->
+<section id="tab-analysis" class="tab">
+  <h2>Chapter 5 – Results and Discussion: Comparative Analysis</h2>
+  <p class="lead">The proposed SDN-IoT framework compared with Traditional, Security-Focused and Efficiency-Focused SDN-IoT on five parameters. Values come from Table I. The last panel shows what this module measured in your own run.</p>
+  <div class="panel"><h3>Table I – Performance Comparison of SDN-IoT Frameworks</h3>
+    <table class="tbl" id="tbl-compare"></table>
+    <div class="row"><button class="btn ghost" id="btn-csv">⬇ Download Table I (CSV)</button></div></div>
+  <div class="grid3">
+    <div class="panel"><h3>Fig. 2 – Mean End-to-End Latency (ms) ↓</h3><canvas id="fig2" height="200"></canvas></div>
+    <div class="panel"><h3>Fig. 3 – Throughput (Mbps) ↑</h3><canvas id="fig3" height="200"></canvas></div>
+    <div class="panel"><h3>Fig. 4 – Energy Consumption (J) ↓</h3><canvas id="fig4" height="200"></canvas></div>
+    <div class="panel"><h3>Fig. 5 – Attack Detection Accuracy (%) ↑</h3><canvas id="fig5" height="200"></canvas></div>
+    <div class="panel"><h3>Fig. 6 – Controller Overhead (%) ↓</h3><canvas id="fig6" height="200"></canvas></div>
+    <div class="panel"><h3>Improvement of proposed vs. best baseline</h3><table class="tbl small" id="tbl-improve"></table></div>
+  </div>
+  <div class="panel" style="margin-top:16px"><h3>Figure 07 – Comparative analysis of existing and proposed approaches (all metrics)</h3><canvas id="fig7" height="110"></canvas></div>
+  <div class="grid2">
+    <div class="panel"><h3>Measured in this module (your run)</h3><div class="cards" id="measured-cards"></div>
+      <p class="muted" id="measured-note">Train the model (4.19) and run live monitoring (4.21) to fill these in.</p></div>
+    <div class="panel"><h3>4.4 Challenges faced and how they were handled</h3><table class="tbl small" id="tbl-challenges"></table></div>
+  </div>
+</section>
+</main>
+</div>
+<footer>Secure and Efficient Software Defined Networking Framework for IoT Applications · Implementation Module</footer>
+<div id="demo-box" class="demo-box" style="display:none"><div id="demo-step" class="muted"></div><div id="demo-text"></div><div class="row" style="margin:8px 0 0"><button class="btn ghost" id="demo-pause">⏸ Pause</button><button class="btn ghost" id="demo-stop">✕ Stop</button></div></div>
+<script src="assets/ml.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/lab.js"></script>
+<script src="assets/backend.js"></script>
+</body>
+</html>

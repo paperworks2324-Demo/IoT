@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+python/ml/models/
+python/controller/ledger.jsonl
+.DS_Store
+backend/models/
