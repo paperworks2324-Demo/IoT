@@ -13,7 +13,7 @@ Implementation module for the thesis. It has two parts:
 
 ```
             ┌──────────────────────── Web module (index.html + assets/) ────────────────────────┐
- Browser →  │ ★ Experiment Lab · 4.11–4.22 screens · Live dashboard · Trust ledger · Report     │
+ Browser →  │ Research Overview · Scenario Evaluation · 4.11–4.22 · Live dashboard · Trust ledger · Report     │
             └───────────────┬───────────────────────────────────────────────────┬───────────────┘
                             │ REST / JSON (fetch)                               │ works offline too
             ┌───────────────▼──────────── Python backend (FastAPI) ─────────────┐ (in-browser ML)
@@ -28,17 +28,18 @@ Implementation module for the thesis. It has two parts:
 
 ## 0. For PhD reviewers – start here
 - **▶ Guided demo** (top bar): a self-running, narrated 17-step walkthrough of the whole framework, about 1.5 minutes, with pause and stop.
-- **★ Experiment Lab** (opens first): change any scenario parameter and all four approaches are re-evaluated instantly.
-- **📄 Review report** (top bar): a printable report of everything done in the session. It includes setup, dataset, model metrics, confusion matrix, ROC/AUC, live detection, ledger integrity, Table I, the Lab scenario and statistical tests, with the charts. Every text is editable before *Print → Save as PDF*.
+- **🏠 Research Overview** (opens first): abstract, problem and research gap, objectives, layered architecture, six contributions, methodology and headline results. Every card links to the screen where that part runs.
+- **★ Scenario Evaluation**: change any scenario parameter and all four approaches are re-evaluated instantly.
+- **📄 Review report** (top bar): a printable report of everything done in the session. It includes setup, dataset, model metrics, confusion matrix, ROC/AUC, live detection, ledger integrity, Table I, the evaluated scenario and statistical tests, with the charts. Every text is editable before *Print → Save as PDF*.
 
-### Experiment Lab (dynamic, selectable)
+### Scenario Evaluation (dynamic, selectable)
 | You can change | Options |
 |---|---|
 | Network scenario | IoT nodes (10–250), traffic load (5–95%), link bandwidth (10–500 Mbps) |
 | Threat | attack type (None, DDoS/Flooding, Blackhole, Grayhole, TDMA, Spoofing, Mixed) and intensity (0–100%) |
 | Proposed components | multi-controller (1–6 controllers), adaptive routing, flow aggregation, edge pre-filtering, trust-aware mitigation |
 | Security choices | cryptography (none, ASCON-128, ECC-160, AES-128-GCM, AES-256+RSA) and IDS model (Hybrid, RF, XGBoost, signature-only) |
-| Link to the real model | "Use my trained model's accuracy" feeds the accuracy measured on screen 4.19 into the Lab |
+| Link to the real model | "Use my trained model's accuracy" feeds the accuracy measured on screen 4.19 into the scenario evaluation |
 
 Outputs update live:
 - 8 metric cards (gain vs the best baseline)
@@ -51,13 +52,13 @@ Outputs update live:
 
 Seven presets are included, among them Thesis reference, Smart city, Healthcare, DDoS stress test, Industrial IoT and Smart agriculture. The **🔗 Copy share link** button puts the scenario in the URL, so a reviewer who opens the link sees exactly the same setting. Scenarios can also be saved and loaded as JSON, and results exported as CSV.
 
-**How the Lab computes results:** it uses an analytical model (queueing, control-plane load, attack and mitigation terms). Each approach is calibrated so that the *reference scenario reproduces Table I exactly*, and the full equations are shown on the page. It is a what-if model for trends and trade-offs. Packet-level measurements come from the testbed in `python/`.
+**How Scenario Evaluation computes results:** it uses an analytical model (queueing, control-plane load, attack and mitigation terms). Each approach is calibrated so that the *reference scenario reproduces Table I exactly*, and the full equations are shown on the page. It is a what-if model for trends and trade-offs. Packet-level measurements come from the testbed in `python/`.
 
 ### Other new analysis features
 - **ROC curves and AUC** (one-vs-rest, per class and macro) on the Detection Results screen, computed from the trained model.
 - **Explainable detection ("Why?")** on every live detection. An occlusion analysis shows which traffic features drove the decision and by how many confidence points.
 
-### Python backend (⚙ Python Backend screen)
+### Python backend (⚙ Python Research Engine screen)
 The heavy work runs in Python on the server.
 
 **IDS Engine.** Real scikit-learn Random Forest + **XGBoost** + hybrid soft voting.
@@ -74,7 +75,7 @@ The heavy work runs in Python on the server.
 - flooding, blackhole, grayhole, TDMA, spoofing or mixed attacks;
 - the IDS (using the server-trained model's accuracy) with immediate or trust-based mitigation, plus edge rate limiting.
 
-It runs several seeds and reports mean ± SD with Welch t-tests. It also **cross-checks the analytical Experiment Lab model**: for each metric, it compares the improvement direction of the proposed framework in both models. In the reference DDoS scenario they agree on 7 of 7 metrics. The Lab's *Verify with packet-level simulation* button runs the current Lab scenario on the server.
+It runs several seeds and reports mean ± SD with Welch t-tests. It also **cross-checks the analytical Scenario Evaluation model**: for each metric, it compares the improvement direction of the proposed framework in both models. In the reference DDoS scenario they agree on 7 of 7 metrics. The Scenario Evaluation's *Verify with packet-level simulation* button runs the current scenario on the server.
 
 **Backend API** (interactive docs at `/docs`):
 
@@ -195,7 +196,7 @@ assets/style.css               styling
 assets/ml.js                   in-browser ML: histogram trees, Random Forest, XGBoost-style boosting, metrics
 assets/app.js                  SDN simulation, CLI, flow tables, capture, dashboard, trust ledger, ROC, XAI, guided demo, report
 assets/backend.js              connection to the Python backend: server training, DES, live API classification
-assets/lab.js                  Experiment Lab: analytical model, presets, sweep, ablation, Monte-Carlo t-tests, share links
+assets/lab.js                  Scenario Evaluation: analytical model, presets, sweep, ablation, Monte-Carlo t-tests, share links
 assets/vendor/chart.umd.min.js Chart.js 4.4.1 (MIT)
 data/sdn_iot_traffic_sample.csv  synthetic sample dataset (WSN-DS schema, 5 classes, 3,800 rows) for demos
 python/topology/sdn_iot_topo.py    Mininet tree topology + optional MQTT sensor traffic

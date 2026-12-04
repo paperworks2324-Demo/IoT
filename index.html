@@ -13,7 +13,7 @@
     <span class="logo">⛨</span>
     <div>
       <h1>Secure and Efficient Software Defined Networking Framework for IoT Applications</h1>
-      <p>Implementation module · Mininet · Open vSwitch · RYU · Hybrid RF + XGBoost IDS · Trust ledger</p>
+      <p>Ph.D. Research Project · Live Demonstration · SDN-IoT · Hybrid ML intrusion detection · Trust-aware mitigation</p>
     </div>
   </div>
   <div class="status-pills">
@@ -28,8 +28,11 @@
 
 <div class="layout">
 <nav class="sidebar" id="nav">
-  <button data-tab="lab" class="star active"><b>★ Lab</b> Experiment Lab</button>
-  <button data-tab="backend" class="star be"><b>⚙ API</b> Python Backend</button>
+  <div class="nav-h">Research</div>
+  <button data-tab="home" class="active ic"><b>🏠</b> Research Overview</button>
+  <button data-tab="lab" class="star ic"><b>★</b> Scenario Evaluation</button>
+  <button data-tab="backend" class="star be ic"><b>⚙</b> Python Research Engine</button>
+  <div class="nav-h">Chapter 4 · Implementation</div>
   <button data-tab="env"><b>4.11</b> Environment</button>
   <button data-tab="topo"><b>4.12</b> Network Topology</button>
   <button data-tab="ctrl"><b>4.13–4.14</b> RYU Controller</button>
@@ -39,17 +42,124 @@
   <button data-tab="data"><b>4.18</b> Dataset</button>
   <button data-tab="train"><b>4.19</b> Model Training</button>
   <button data-tab="results"><b>4.20</b> Detection Results</button>
-  <button data-tab="dash"><b>4.21</b> Live Dashboard</button>
+  <button data-tab="dash"><b>4.21</b> Live Detection</button>
   <button data-tab="res"><b>4.22</b> Resources</button>
-  <button data-tab="analysis"><b>Ch. 5</b> Result Analysis</button>
-  <div class="side-note">Browser simulation of the framework. The real Mininet / RYU / Python scripts are in the <code>python/</code> folder.</div>
+  <div class="nav-h">Chapter 5 · Results</div>
+  <button data-tab="analysis"><b>5.x</b> Comparative Analysis</button>
+  <div class="side-note">Runs fully in the browser; the Python Research Engine adds server-side ML and packet-level simulation. Testbed scripts (Mininet / RYU) are in <code>python/</code>.</div>
 </nav>
 
 <main>
-<!-- EXPERIMENT LAB -->
-<section id="tab-lab" class="tab active">
-  <h2>★ Experiment Lab – dynamic what-if analysis</h2>
-  <p class="lead">Change the network scenario or switch framework components on and off. All four approaches are re-evaluated instantly. The reference scenario reproduces Table I exactly, and every other scenario is computed from the analytical model (see <i>Model equations</i>).</p>
+<!-- RESEARCH OVERVIEW -->
+<section id="tab-home" class="tab active">
+  <div class="hero">
+    <div class="hero-tag">Ph.D. Research Project · Live Demonstration</div>
+    <h2 class="hero-title">Secure and Efficient Software Defined Networking Framework for IoT Applications</h2>
+    <p class="hero-sub">An SDN-based IoT framework that detects attacks with a hybrid machine-learning IDS, isolates compromised devices using trust scores, records every security decision in a tamper-evident ledger, and keeps latency, energy and controller load low.</p>
+    <div class="row" style="margin-top:14px">
+      <button class="btn big" id="home-demo">▶ Start guided demonstration</button>
+      <button class="btn big ghost2" data-go="lab">★ Evaluate scenarios</button>
+      <button class="btn big ghost2" data-go="dash">🛡 Live attack detection</button>
+      <button class="btn big ghost2" id="home-report">📄 Review report</button>
+    </div>
+  </div>
+
+  <div class="kpi-band" id="home-kpis"></div>
+
+  <div class="grid2">
+    <div class="panel"><h3>Abstract</h3>
+      <p class="prose">The Internet of Things connects large numbers of resource-constrained devices that are exposed to flooding, blackhole, grayhole, scheduling and spoofing attacks. Software Defined Networking (SDN) gives a global view and programmable control, but a single reactive controller becomes a bottleneck and a target, and conventional security add-ons raise latency and energy use. This research proposes an SDN-IoT framework that combines <b>multi-controller control</b>, <b>adaptive flow aggregation and routing</b>, <b>edge pre-filtering</b>, <b>lightweight ASCON-128 cryptography</b> and a <b>hybrid Random Forest + XGBoost intrusion detection system</b> with <b>trust-aware mitigation</b> and a <b>hash-chained security ledger</b>. On the Mininet/RYU testbed the framework reached <b>96% attack detection accuracy</b> with <b>65 ms latency</b>, <b>72 Mbps throughput</b>, <b>135 J energy</b> and <b>22% controller overhead</b>, better than traditional, security-focused and efficiency-focused SDN-IoT designs.</p></div>
+    <div class="panel"><h3>Problem statement &amp; research gap</h3>
+      <ul class="prose">
+        <li><b>Security vs efficiency trade-off:</b> security-focused SDN-IoT adds heavy cryptography and inspection (150 ms latency, 260 J), while efficiency-focused designs detect only 62% of attacks.</li>
+        <li><b>Controller bottleneck:</b> reactive flow set-up through one controller saturates under DDoS and spoofed-flow floods.</li>
+        <li><b>Blunt mitigation:</b> blocking on a single alert isolates innocent devices; there is no auditable record of why a device was blocked.</li>
+        <li><b>Imbalanced IoT traffic data</b> and limited validation (single train/test split, no significance testing) in many existing IDS studies.</li>
+      </ul></div>
+  </div>
+
+  <div class="panel"><h3>Research objectives</h3>
+    <div class="obj">
+      <div><b>O1</b>Design a layered SDN-IoT architecture with multi-controller control and edge pre-filtering.</div>
+      <div><b>O2</b>Develop a hybrid RF + XGBoost IDS for flooding, blackhole, grayhole, TDMA and spoofing attacks.</div>
+      <div><b>O3</b>Introduce trust-aware mitigation with a tamper-evident, hash-chained security ledger.</div>
+      <div><b>O4</b>Keep latency, energy and controller overhead low with lightweight crypto and flow aggregation.</div>
+      <div><b>O5</b>Evaluate against three SDN-IoT baselines with cross-validation, packet-level simulation and statistical tests.</div>
+    </div></div>
+
+  <div class="panel"><h3>Proposed architecture</h3>
+    <svg viewBox="0 0 1000 380" class="arch" role="img" aria-label="Layered architecture of the proposed framework">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker></defs>
+      <g font-family="system-ui,Segoe UI,sans-serif" font-size="13">
+        <rect x="10" y="10" width="980" height="62" rx="10" fill="#eef2ff" stroke="#c7d2fe"/>
+        <text x="24" y="33" font-weight="700" fill="#3730a3">Application layer</text>
+        <text x="24" y="54" fill="#475569">Security dashboard · scenario evaluation · smart-city / healthcare / industrial / agriculture IoT services</text>
+        <rect x="10" y="86" width="980" height="84" rx="10" fill="#f5f3ff" stroke="#ddd6fe"/>
+        <text x="24" y="108" font-weight="700" fill="#6d28d9">Security &amp; intelligence layer</text>
+        <rect x="24" y="118" width="225" height="42" rx="7" fill="#fff" stroke="#c4b5fd"/><text x="136" y="144" text-anchor="middle">Hybrid RF + XGBoost IDS</text>
+        <rect x="264" y="118" width="225" height="42" rx="7" fill="#fff" stroke="#c4b5fd"/><text x="376" y="144" text-anchor="middle">Trust engine (0–100 per device)</text>
+        <rect x="504" y="118" width="225" height="42" rx="7" fill="#fff" stroke="#c4b5fd"/><text x="616" y="144" text-anchor="middle">SHA-256 hash-chained ledger</text>
+        <rect x="744" y="118" width="232" height="42" rx="7" fill="#fff" stroke="#c4b5fd"/><text x="860" y="144" text-anchor="middle">Explainable alerts (occlusion)</text>
+        <rect x="10" y="184" width="980" height="84" rx="10" fill="#fff7ed" stroke="#fed7aa"/>
+        <text x="24" y="206" font-weight="700" fill="#c2410c">Control plane</text>
+        <rect x="24" y="216" width="300" height="42" rx="7" fill="#fff" stroke="#fdba74"/><text x="174" y="242" text-anchor="middle">RYU controller 1 ⇄ controller 2 … C (East-West)</text>
+        <rect x="340" y="216" width="300" height="42" rx="7" fill="#fff" stroke="#fdba74"/><text x="490" y="242" text-anchor="middle">Adaptive routing + flow aggregation</text>
+        <rect x="656" y="216" width="320" height="42" rx="7" fill="#fff" stroke="#fdba74"/><text x="816" y="242" text-anchor="middle">DROP-rule mitigation (OpenFlow 1.3)</text>
+        <rect x="10" y="282" width="980" height="88" rx="10" fill="#ecfdf5" stroke="#a7f3d0"/>
+        <text x="24" y="304" font-weight="700" fill="#047857">Data plane &amp; IoT devices</text>
+        <rect x="24" y="314" width="300" height="44" rx="7" fill="#fff" stroke="#6ee7b7"/><text x="174" y="341" text-anchor="middle">Open vSwitch + edge pre-filtering</text>
+        <rect x="340" y="314" width="300" height="44" rx="7" fill="#fff" stroke="#6ee7b7"/><text x="490" y="341" text-anchor="middle">Sensors / actuators / gateways (MQTT, CoAP)</text>
+        <rect x="656" y="314" width="320" height="44" rx="7" fill="#fff" stroke="#6ee7b7"/><text x="816" y="341" text-anchor="middle">ASCON-128 lightweight encryption</text>
+        <line x1="490" y1="184" x2="490" y2="172" stroke="#64748b" stroke-width="2" marker-end="url(#ar)"/>
+        <line x1="490" y1="282" x2="490" y2="270" stroke="#64748b" stroke-width="2" marker-end="url(#ar)"/>
+        <line x1="490" y1="86" x2="490" y2="74" stroke="#64748b" stroke-width="2" marker-end="url(#ar)"/>
+      </g>
+    </svg></div>
+
+  <h3 class="sec">Novel contributions <span class="muted">(click a card to see it working)</span></h3>
+  <div class="contrib">
+    <div class="ccard" data-go="train"><span>C1</span><b>Hybrid RF + XGBoost IDS</b><p>Soft-voting ensemble with leakage-safe preprocessing, k-fold cross-validation, MCC/κ/AUC and McNemar &amp; paired significance tests.</p></div>
+    <div class="ccard" data-go="dash"><span>C2</span><b>Trust-aware mitigation</b><p>Each device has a trust score. Isolation needs repeated evidence, which cuts wrongful blocking compared with block-on-first-alert.</p></div>
+    <div class="ccard" data-go="dash"><span>C3</span><b>Tamper-evident security ledger</b><p>Every block, unblock and model deployment is SHA-256 hash-chained and can be verified and exported for audit.</p></div>
+    <div class="ccard" data-go="dash"><span>C4</span><b>Explainable detections</b><p>Each alert shows which traffic features drove the decision, so operators can verify it.</p></div>
+    <div class="ccard" data-go="lab"><span>C5</span><b>Efficient control plane</b><p>Multi-controller operation, flow aggregation, adaptive routing and edge rate limiting protect the controller from saturation.</p></div>
+    <div class="ccard" data-go="backend"><span>C6</span><b>Three-level validation</b><p>Testbed results (Table I), packet-level discrete-event simulation and an analytical model; directions of improvement are cross-checked.</p></div>
+  </div>
+
+  <div class="panel"><h3>Research methodology</h3>
+    <div class="pipe">
+      <div data-go="env"><b>1</b>Testbed<br><small>Ubuntu · Mininet · OVS · RYU</small></div>
+      <div data-go="topo"><b>2</b>IoT topology &amp; traffic<br><small>MQTT · CoAP · attacks</small></div>
+      <div data-go="data"><b>3</b>Dataset &amp; preprocessing<br><small>cleaning · balancing · scaling</small></div>
+      <div data-go="train"><b>4</b>Hybrid IDS training<br><small>RF + XGBoost · CV</small></div>
+      <div data-go="dash"><b>5</b>Detection &amp; mitigation<br><small>trust · DROP rules · ledger</small></div>
+      <div data-go="analysis"><b>6</b>Evaluation<br><small>Table I · DES · statistics</small></div>
+    </div></div>
+
+  <div class="grid2">
+    <div class="panel"><h3>How to use this demonstration</h3>
+      <ol class="prose steps2">
+        <li><b>Guided demonstration</b> (top bar) walks through every figure of Chapters 4–5 automatically in about 2 minutes.</li>
+        <li><b>Scenario Evaluation</b>: choose a preset such as <i>DDoS stress test</i> or <i>Smart city</i>, change nodes, load or attacks, and switch components off to see their contribution.</li>
+        <li><b>Live Detection</b>: launch an attack from any device and watch detection, trust decay, the DROP rule, the ledger and the explanation.</li>
+        <li><b>Python Research Engine</b>: train and validate on the server, and run the packet-level simulation for the chosen scenario.</li>
+        <li><b>Review report</b> exports everything from the session as a printable PDF.</li>
+      </ol></div>
+    <div class="panel"><h3>Evaluation &amp; validity</h3>
+      <table class="tbl small"><thead><tr><th>Evidence</th><th>Source</th><th>Used for</th></tr></thead><tbody>
+        <tr><td>Thesis testbed results</td><td>Mininet / RYU testbed (Table I)</td><td>Headline comparison</td></tr>
+        <tr><td>IDS metrics</td><td>Trained in this session (browser + Python)</td><td>Accuracy, F1, MCC, AUC, CV, tests</td></tr>
+        <tr><td>Packet-level results</td><td>Discrete-event simulator (Python)</td><td>Independent check of trends</td></tr>
+        <tr><td>What-if scenarios</td><td>Analytical model calibrated to Table I</td><td>Sensitivity &amp; ablation</td></tr>
+      </tbody></table>
+      <p class="muted">The bundled dataset is a synthetic sample with the WSN-DS schema, used for demonstration. Upload WSN-DS, CICIDS2017, Bot-IoT or TON-IoT to reproduce the thesis numbers.</p></div>
+  </div>
+</section>
+
+<!-- SCENARIO EVALUATION -->
+<section id="tab-lab" class="tab">
+  <h2>★ Scenario Evaluation – how does the framework behave under different conditions?</h2>
+  <p class="lead">Select a deployment scenario, threat or design choice. The proposed framework and the three baseline approaches are re-evaluated instantly. The reference scenario reproduces the thesis results (Table I); other scenarios come from the analytical performance model (see <i>Model equations</i>). Press <b>Verify with packet-level simulation</b> to check any scenario independently on the Python Research Engine.</p>
   <div class="row panel slim">
     <label>Preset <select id="lab-preset"></select></label>
     <button class="btn ghost" id="lab-reset">↺ Thesis reference</button>
@@ -120,7 +230,7 @@ Accuracy, PDR, loss and detection time are computed directly (they have no Table
 
 <!-- PYTHON BACKEND -->
 <section id="tab-backend" class="tab">
-  <h2>⚙ Python Backend – IDS Engine &amp; packet-level SDN simulator</h2>
+  <h2>⚙ Python Research Engine – server-side ML validation &amp; packet-level SDN simulation</h2>
   <p class="lead">A FastAPI server runs the heavy work in Python. The <b>IDS Engine</b> trains scikit-learn and XGBoost models with cross-validation and statistical tests, and serves real-time predictions. The <b>discrete-event simulator</b> sends every packet through queues, OpenFlow controllers and attacks to measure the four approaches.</p>
   <div class="panel">
     <div class="row" style="margin-top:0"><b>Backend URL</b><input id="be-url" placeholder="https://your-app.onrender.com  (leave empty if this page is served by the backend)" style="flex:1;min-width:260px">
@@ -158,7 +268,7 @@ Accuracy, PDR, loss and detection time are computed directly (they have no Table
     <div class="grid2"><div class="panel"><h3>Preprocessing (server)</h3><ol class="steps" id="be-steps"></ol></div><div class="panel"><h3>Timing &amp; environment</h3><table class="tbl small" id="be-timing"></table></div></div>
   </div>
   <div class="panel" style="margin-top:16px"><h3>3 · Packet-level discrete-event simulation (DES)</h3>
-    <p class="muted" style="margin-top:0">Uses the scenario currently set in the ★ Experiment Lab: <span id="be-scn"></span></p>
+    <p class="muted" style="margin-top:0">Uses the scenario currently set in ★ Scenario Evaluation: <span id="be-scn"></span></p>
     <div class="row"><label>Seeds (independent runs) <select id="be-seeds"><option>1</option><option selected>3</option><option>5</option><option>10</option></select></label>
       <label>Fidelity <select id="be-fid"><option value="quick">quick (~12k packets/run)</option><option value="standard" selected>standard (~25k)</option><option value="high">high (~60k)</option></select></label>
       <label><input type="checkbox" id="be-usemodel" checked> Use server-trained model accuracy for the IDS</label>
@@ -168,7 +278,7 @@ Accuracy, PDR, loss and detection time are computed directly (they have no Table
       <div class="grid2">
         <div class="panel"><h3>Measured <select id="be-sim-metric"></select> <span class="muted">(mean ± SD over seeds)</span></h3><canvas id="be-sim-chart" height="200"></canvas></div>
         <div class="panel"><h3>Cross-validation of the two models: improvement of the proposed framework over the best baseline</h3><table class="tbl small" id="be-xval"></table>
-          <p class="muted">Analytical = Experiment Lab model (calibrated to Table I). Packet-level = this simulation. Agreement in direction supports the conclusions; magnitudes differ because the DES models a faster LAN-scale testbed.</p></div>
+          <p class="muted">Analytical = Scenario Evaluation model (calibrated to Table I). Packet-level = this simulation. Agreement in direction supports the conclusions; magnitudes differ because the DES models a faster LAN-scale testbed.</p></div>
       </div>
     </div>
   </div>
@@ -374,7 +484,7 @@ df.head()</pre>
 </section>
 </main>
 </div>
-<footer>Secure and Efficient Software Defined Networking Framework for IoT Applications · Implementation Module</footer>
+<footer>Secure and Efficient Software Defined Networking Framework for IoT Applications · Ph.D. Research Demonstration</footer>
 <div id="demo-box" class="demo-box" style="display:none"><div id="demo-step" class="muted"></div><div id="demo-text"></div><div class="row" style="margin:8px 0 0"><button class="btn ghost" id="demo-pause">⏸ Pause</button><button class="btn ghost" id="demo-stop">✕ Stop</button></div></div>
 <script src="assets/ml.js"></script>
 <script src="assets/app.js"></script>

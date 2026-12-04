@@ -679,6 +679,7 @@ async function wait(ms) { const end = Date.now() + ms; while (Date.now() < end |
 async function runDemo() {
   if (demo.on) return; demo.on = true; demo.paused = false; $('#demo-box').style.display = '';
   const steps = [
+    ['home', 'Research overview: the problem, objectives, layered architecture and six novel contributions of the framework.', () => window.scrollTo({ top: 0 }), 6000],
     ['env', 'Fig 4.11: checking the Ubuntu 22.04 testbed (Mininet, Open vSwitch, RYU and the Python ML stack).', () => $('#btn-envcheck').click(), 5000],
     ['topo', 'Fig 4.12: a tree topology (depth 3, fanout 2) emulates 8 IoT devices behind 7 OpenFlow switches.', () => { $('#topo-type').value = 'tree'; $('#topo-depth').value = 3; $('#topo-fan').value = 2; $('#topo-type').dispatchEvent(new Event('input')); return createTopo('tree', 3, 2); }, 2500],
     ['ctrl', 'Fig 4.13–4.14: the RYU controller starts and every switch registers over OpenFlow 1.3 with a table-miss rule.', () => startCtrl(), 3000],
@@ -693,7 +694,7 @@ async function runDemo() {
     ['dash', 'The security ledger is SHA-256 hash-chained. Verification confirms that no mitigation record was altered.', () => { $('#btn-verify').click(); $('#tbl-ledger').scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 4000],
     ['res', 'Fig 4.22: resource use while the IDS runs, including measured inference latency.', null, 4500],
     ['analysis', 'Chapter 5: Table I and Figures 2–7, the proposed framework against the three baseline approaches.', null, 5000],
-    ['lab', 'Experiment Lab: any parameter can be changed and all approaches are re-evaluated. Loading the DDoS stress-test preset…', () => LAB.applyPreset('DDoS stress test'), 4500],
+    ['lab', 'Scenario Evaluation: any deployment condition or design choice can be changed and all four approaches are re-evaluated. Loading the DDoS stress-test scenario…', () => LAB.applyPreset('DDoS stress test'), 4500],
     ['lab', '…and checking statistical significance with 30 Monte-Carlo runs and Welch t-tests.', () => { LAB.runStats(); $('#lab-stats-out').scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 6000],
     ...(window.BE && BE.online() ? [
       ['backend', 'Python backend: the IDS Engine trains Random Forest, XGBoost and the hybrid model with 5-fold cross-validation, MCC/κ/AUC and McNemar & paired significance tests.', async () => { await BE.train(); $('#be-results').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 6000],
@@ -740,7 +741,7 @@ async function buildReport() {
   h += `<h3>Security ledger</h3><p>${S.ledger.length} blocks, SHA-256 hash-chained. Integrity check: <b>${bad < 0 ? 'VALID ✔' : 'TAMPERING DETECTED at block #' + bad}</b>.</p>` + tbl(['#', 'Time', 'Event', 'Details', 'Hash'], S.ledger.slice(-10).map(b => [b.i, new Date(b.ts).toLocaleTimeString(), b.type, esc(Object.entries(b.data).map(([k, v]) => k + '=' + v).join(', ')), `<code>${b.hash.slice(0, 16)}…</code>`]));
   h += `<h2>5. Comparative analysis (Table I)</h2>` + document.getElementById('tbl-compare').outerHTML + `<div class="figs">${img('fig7', 'Figure 07 – Comparative analysis of existing and proposed approaches')}</div>`;
   const L = LAB.params, R = LAB.evaluate(L);
-  h += `<h2>6. Experiment Lab scenario</h2><p>${Object.entries(L).map(([k, v]) => `<b>${k}</b>=${v}`).join(' · ')}</p>` + tbl(['Approach', ...LAB.METRICS.map(m => m.label)], LAB.A.map((a, i) => [a, ...LAB.METRICS.map(m => fmt(R[i][m.k], m.d))]));
+  h += `<h2>6. Scenario evaluation</h2><p>${Object.entries(L).map(([k, v]) => `<b>${k}</b>=${v}`).join(' · ')}</p>` + tbl(['Approach', ...LAB.METRICS.map(m => m.label)], LAB.A.map((a, i) => [a, ...LAB.METRICS.map(m => fmt(R[i][m.k], m.d))]));
   h += `<div class="figs">${img('lab-radar', 'Performance profile')}${img('lab-sweep', 'Parameter sweep')}${img('lab-abl', 'Ablation study')}</div>`;
   if (LAB.stats) h += `<h3>Statistical validation</h3>` + document.getElementById('lab-stats-out').innerHTML;
   const B = window.BE;
@@ -755,7 +756,7 @@ async function buildReport() {
     h += `<h2>8. Packet-level discrete-event simulation (Python backend)</h2><p>${r.seeds} independent seed(s) per approach; scenario: ${Object.entries(r.scenario).map(([k, v]) => `<b>${k}</b>=${v}`).join(' · ')}. IDS accuracy taken from the ${esc(r.ids_accuracy_source)}. Values are mean ± SD over seeds; Welch t-tests compare the proposed framework with each baseline.</p>` +
       document.getElementById('be-sim-table').outerHTML + '<h3>Agreement between the analytical model and the packet-level simulation</h3>' + document.getElementById('be-xval').outerHTML + `<div class="figs">${img('be-sim-chart', 'Measured metric (mean, with mean + SD marker)')}</div>`;
   }
-  h += `<h2>${B && (B.trainRep || B.simRep) ? 9 : 7}. Notes on method</h2><ul><li>Sections 3–4 are computed in this session on the dataset named above; the sample dataset is synthetic (WSN-DS schema) and is for demonstration.</li><li>Table I values are the thesis results. Experiment Lab values come from an analytical model calibrated to Table I at the reference scenario (equations in the module).</li><li>The packet-level testbed (Mininet + RYU + hybrid IDS) is provided in the <code>python/</code> folder of the repository.</li></ul>`;
+  h += `<h2>${B && (B.trainRep || B.simRep) ? 9 : 7}. Notes on method</h2><ul><li>Sections 3–4 are computed in this session on the dataset named above; the sample dataset is synthetic (WSN-DS schema) and is for demonstration.</li><li>Table I values are the thesis results. Scenario evaluation values come from an analytical model calibrated to Table I at the reference scenario (equations in the module).</li><li>The packet-level testbed (Mininet + RYU + hybrid IDS) is provided in the <code>python/</code> folder of the repository.</li></ul>`;
   const css = `body{font-family:Georgia,'Times New Roman',serif;max-width:900px;margin:30px auto;padding:0 24px;color:#111;line-height:1.5}h1{font-size:22px;text-align:center;margin-bottom:4px}.sub{text-align:center;color:#555;margin-top:0}.edit{font-size:13px;color:#444;border:1px dashed #bbb;padding:8px}h2{font-size:17px;border-bottom:2px solid #333;padding-bottom:3px;margin-top:28px}h3{font-size:14px}table{border-collapse:collapse;width:100%;font-size:12px;margin:8px 0;font-family:Arial,sans-serif}th,td{border:1px solid #999;padding:4px 6px;text-align:left}th{background:#eee}.figs{display:flex;flex-wrap:wrap;gap:10px}figure{flex:1 1 280px;margin:6px 0;text-align:center}figure img{max-width:100%;max-height:300px;border:1px solid #ddd}figcaption{font-size:12px;color:#444}.muted{color:#666;font-size:12px}.badge{font-weight:bold}tr.hl td{background:#f3efff;font-weight:bold}.toolbar{position:fixed;top:10px;right:10px}.toolbar button{padding:8px 14px;font-size:14px;cursor:pointer}@media print{.toolbar,.edit i{display:none}}`;
   const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Review Report – Secure and Efficient SDN Framework for IoT</title><style>${css}</style></head><body contenteditable="true"><div class="toolbar" contenteditable="false"><button onclick="window.print()">🖨 Print / Save as PDF</button></div>${h}</body></html>`;
   const w = window.open('', '_blank');
@@ -767,6 +768,13 @@ $('#btn-report').onclick = () => buildReport();
 
 /* ================= INIT ================= */
 window.APP = { S, charts, chart, buildReport, runDemo, colorOf, esc, fmt, go };
+/* ---- Research overview wiring ---- */
+document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) { go(g.dataset.go); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
+$('#home-demo').onclick = runDemo; $('#home-report').onclick = () => buildReport();
+(() => {
+  const K = [['Attack detection accuracy', '96%', '+8 pts', 'vs 88% (security-focused)'], ['End-to-end latency', '65 ms', '−31.6%', 'vs 95 ms (efficiency-focused)'], ['Throughput', '72 Mbps', '+30.9%', 'vs 55 Mbps (efficiency-focused)'], ['Energy consumption', '135 J', '−25.0%', 'vs 180 J (efficiency-focused)'], ['Controller overhead', '22%', '−37.1%', 'vs 35% (efficiency-focused)']];
+  $('#home-kpis').innerHTML = K.map(k => `<div class="card"><div class="k">${k[0]}</div><div class="v">${k[1]}</div><div class="s"><b>${k[2]}</b> ${k[3]}</div></div>`).join('');
+})();
 renderAnalysis(); renderSwitches(); pills(); ledgerAdd('GENESIS', { framework: 'Secure and Efficient SDN Framework for IoT Applications' });
 setInterval(() => { if ($('#tab-flows').classList.contains('active')) renderFlows(); if ($('#tab-dash').classList.contains('active') && S.stats) { /* refreshed by tick */ } }, 2000);
 })();

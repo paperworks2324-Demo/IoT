@@ -1,4 +1,4 @@
-/* lab.js – Experiment Lab: dynamic what-if analysis of the
+/* lab.js – Scenario Evaluation: dynamic what-if analysis of the
  * Secure and Efficient SDN Framework for IoT Applications.
  *
  * An analytical performance model (queueing + control-plane load + attack/mitigation terms).
@@ -212,14 +212,18 @@ const LAB = (() => {
     h += `</tbody></table><p class="muted">${runs} Monte-Carlo runs per approach (seed 2026). Each run perturbs load (±6%), attack intensity (±10%) and node count (±5%) and adds measurement noise. Welch two-sample t-test, two-tailed: * p&lt;0.05, ** p&lt;0.01, *** p&lt;0.001. ${sig}/24 comparisons significant at α = 0.05.</p>`;
     $('#lab-stats-out').innerHTML = h; LAB.stats = { runs, mc, sig };
   }
-  function writeHash() { const q = new URLSearchParams(); Object.keys(REF).forEach(k => { if (P[k] !== REF[k]) q.set(k, P[k]); }); history.replaceState(null, '', '#lab' + (q.toString() ? '?' + q : '')); }
+  function writeHash() {
+    const q = new URLSearchParams(); Object.keys(REF).forEach(k => { if (P[k] !== REF[k]) q.set(k, P[k]); });
+    if (q.toString()) history.replaceState(null, '', '#scenario?' + q);
+    else if (/^#(scenario|lab)/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+  }
   function readHash() {
-    const h = location.hash; if (!h.startsWith('#lab')) return false;
+    const h = location.hash; if (!/^#(scenario|lab)\?/.test(h)) return false;
     const q = new URLSearchParams(h.split('?')[1] || ''), o = {};
     q.forEach((v, k) => { if (!(k in REF)) return; o[k] = typeof REF[k] === 'boolean' ? v === 'true' : typeof REF[k] === 'number' ? +v : v; });
     P = Object.assign({}, REF, o); return true;
   }
-  function share() { const url = location.href; (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => toastMsg('Scenario link copied. Anyone opening it sees this exact scenario.'), () => prompt('Copy this link:', url)); }
+  function share() { const url = location.href; (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => toastMsg(location.hash ? 'Scenario link copied. Anyone opening it sees this exact scenario.' : 'Link copied (reference scenario).'), () => prompt('Copy this link:', url)); }
   function toastMsg(t) { const el = $('#lab-toast'); el.textContent = t; el.style.opacity = 1; setTimeout(() => el.style.opacity = 0, 2500); }
   function download(name, text, type) { const u = URL.createObjectURL(new Blob([text], { type })); const l = document.createElement('a'); l.href = u; l.download = name; l.click(); URL.revokeObjectURL(u); }
   function exportCSV() {
