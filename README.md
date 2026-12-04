@@ -9,6 +9,12 @@ Implementation module for the thesis. It has two parts:
 
 ---
 
+## Live deployment
+- **Research demonstration (website):** https://paperworks2324-demo.github.io/IoT/
+- **Python Research Engine (backend + website):** https://sdn-iot-framework.onrender.com — API docs at `/docs`
+
+The GitHub Pages site connects to the Render backend automatically. On the free plan the server sleeps after about 15 min idle, and the first connection then takes about 50 s.
+
 ## Architecture
 
 ```

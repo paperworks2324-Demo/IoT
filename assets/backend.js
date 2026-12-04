@@ -7,6 +7,7 @@ const BE = (() => {
   const pct = v => v == null ? '–' : fmt(v * 100, 2);
   let base = '', online = false, health = null, trainRep = null, simRep = null;
   const key = 'sdn_iot_backend_url';
+  const DEFAULT_BACKEND = 'https://sdn-iot-framework.onrender.com';   // Python Research Engine deployed on Render
 
   async function call(path, opts = {}, timeout = 120000) {
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), timeout);
@@ -32,10 +33,10 @@ const BE = (() => {
     $('#use-backend').disabled = !ok; if (!ok) $('#use-backend').checked = false;
     $('#use-backend-note').textContent = !online ? '(backend offline)' : ok ? `(server model: hybrid ${pct(health.model ? health.model.hybrid_accuracy : null)}%)` : '(train on the server first)';
   }
-  async function connect(url, quiet) {
+  async function connect(url, quiet, timeout = 6000) {
     base = (url || '').trim().replace(/\/+$/, '');
     try {
-      health = await call('/api/health', {}, 6000);
+      health = await call('/api/health', {}, timeout);
       setOnline(true, 'connected');
       try { localStorage.setItem(key, base); } catch (_) { }
       renderInfo(); dataInfo(); refreshLog();
@@ -163,7 +164,13 @@ const BE = (() => {
   (async () => {
     let saved = ''; try { saved = localStorage.getItem(key) || ''; } catch (_) { }
     if (location.protocol.startsWith('http') && !location.hostname.endsWith('github.io') && await connect('', true)) { $('#be-url').value = ''; $('#be-help').textContent = 'This page is served by the backend – connected automatically.'; return; }
-    if (saved) { $('#be-url').value = saved; connect(saved, true); }
+    const target = saved || (location.hostname.endsWith('github.io') ? DEFAULT_BACKEND : '');
+    if (target) {
+      $('#be-url').value = target;
+      const st = $('#be-status'); st.textContent = 'waking up research engine…'; st.style.background = '#ea8a0c';
+      const pill = $('#pill-be'); pill.textContent = 'Backend: waking up…';
+      if (!(await connect(target, true, 90000))) { $('#be-help').innerHTML = 'The research engine on Render could not be reached (free servers sleep when idle). Press <b>Connect</b> to try again; everything except this screen also works without it.'; }
+    }
   })();
 
   return { ready: () => online && !!(health && health.model_trained), online: () => online, predict: recs => post('/api/predict', { records: recs }, 8000), train, simulate, get trainRep() { return trainRep; }, get simRep() { return simRep; }, get health() { return health; }, connect };
